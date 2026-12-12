@@ -1,0 +1,84 @@
+name: Deploy
+
+# Every push to main: 1) brings the database up to date (supabase/migrations),
+# 2) builds the app, 3) publishes it to GitHub Pages:
+#    https://whois-andy.github.io/ffup-manage/
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  database:
+    name: Update the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The database address with its password: a repository secret (Settings > Secrets > Actions).
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PGSSLMODE: require
+    steps:
+      - name: Nothing to do without the database address
+        if: env.SUPABASE_DB_URL == ''
+        run: echo "::warning::The SUPABASE_DB_URL secret is not set, so the database was left alone."
+
+      - uses: actions/checkout@v7
+        if: env.SUPABASE_DB_URL != ''
+
+      - uses: supabase/setup-cli@v3
+        if: env.SUPABASE_DB_URL != ''
+        with:
+          version: 3.2.0
+
+      # Applies the files in supabase/migrations the database has not seen yet, in order.
+      - name: Apply new migrations
+        if: env.SUPABASE_DB_URL != ''
+        run: |
+          # Keep the password out of the log.
+          node -e '
+            let p;
+            try { p = new URL(process.env.SUPABASE_DB_URL).password; } catch { console.log("::error::SUPABASE_DB_URL is not a database address (it should start with postgresql://)"); process.exit(1); }
+            for (const v of new Set([p, decodeURIComponent(p)])) if (v) console.log("::add-mask::" + v);
+          '
+          supabase db push --yes --remote="$SUPABASE_DB_URL"
+
+  build:
+    name: Build the app
+    needs: database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Single-page app fallback
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
