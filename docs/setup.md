@@ -37,7 +37,7 @@ On a phone: Share → **Add to Home Screen**.
 
 Admin → **Produktet**:
 
-1. Add the vape types first (e.g. "Elf Bar 600", "Lost Mary") at the bottom of the page.
+1. JNR 18K and JNR 10K are already there. A new puff size (e.g. "JNR 22K") is added under **Types de puffs** at the bottom of the Produits page.
 2. **Shto produkt**: name, flavor, type, purchase price, selling price, starting stock, picture.
    The starting stock is saved as a purchase, so "money spent" is right from day one.
 3. New delivery → **+ Stoku** on the product.
