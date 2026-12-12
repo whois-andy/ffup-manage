@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
-import { errorText, useI18n } from '../i18n'
+import { errorText, LANGUAGES, useI18n } from '../i18n'
 
 export default function Account() {
   const { t, lang, setLang } = useI18n()
@@ -27,12 +27,11 @@ export default function Account() {
       <section className="card">
         <h3>{t.language}</h3>
         <div className="lang-switch">
-          <button className={lang === 'sq' ? 'on' : ''} onClick={() => setLang('sq')}>
-            Shqip
-          </button>
-          <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
-            English
-          </button>
+          {LANGUAGES.map(([code, label]) => (
+            <button key={code} type="button" className={lang === code ? 'on' : ''} onClick={() => setLang(code)}>
+              {label}
+            </button>
+          ))}
         </div>
       </section>
 

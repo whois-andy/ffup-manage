@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
-import { errorText, useI18n } from '../i18n'
+import { errorText, LANGUAGES, useI18n } from '../i18n'
 
 // There is no sign-up here on purpose: accounts are created only by the owner
 // in the Supabase dashboard (see docs/setup.md).
@@ -54,12 +54,11 @@ export default function Login() {
         <p className="muted small login-hint">{t.noAccountHint}</p>
 
         <div className="lang-switch">
-          <button type="button" className={lang === 'sq' ? 'on' : ''} onClick={() => setLang('sq')}>
-            Shqip
-          </button>
-          <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
-            English
-          </button>
+          {LANGUAGES.map(([code, label]) => (
+            <button key={code} type="button" className={lang === code ? 'on' : ''} onClick={() => setLang(code)}>
+              {label}
+            </button>
+          ))}
         </div>
       </form>
     </div>
