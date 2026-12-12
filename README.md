@@ -11,6 +11,8 @@ Simple inventory and sales system for disposable vapes, made for phones.
 | See products, picture and selling price | ✅ | ✅ |
 | Register a sale (stock goes down by itself) | ✅ | ✅ |
 | Cancel own sale (within 10 minutes) | ✅ | ✅ |
+| Report a missing / low flavor | ✅ | ✅ |
+| "To order" list (badge), print it, mark as ordered | ✅ | ❌ |
 | Purchase prices, profit, revenue, stock value | ✅ | ❌ |
 | Add / edit / archive products and vape types | ✅ | ❌ |
 | Add stock (purchases) and see money spent | ✅ | ❌ |

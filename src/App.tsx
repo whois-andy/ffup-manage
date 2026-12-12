@@ -11,15 +11,17 @@ import Sales from './pages/Sales'
 import Purchases from './pages/Purchases'
 import Employees from './pages/Employees'
 import Account from './pages/Account'
+import Restock from './pages/Restock'
 
-type Page = 'sell' | 'dashboard' | 'products' | 'sales' | 'purchases' | 'employees' | 'account'
+type Page = 'sell' | 'dashboard' | 'restock' | 'products' | 'sales' | 'purchases' | 'employees' | 'account'
 
-const ADMIN_PAGES: Page[] = ['dashboard', 'sell', 'products', 'sales', 'purchases', 'employees', 'account']
+const ADMIN_PAGES: Page[] = ['dashboard', 'sell', 'restock', 'products', 'sales', 'purchases', 'employees', 'account']
 const EMPLOYEE_PAGES: Page[] = ['sell', 'account']
 
 const LABEL: Record<Page, keyof Strings> = {
   sell: 'navSell',
   dashboard: 'navDashboard',
+  restock: 'navRestock',
   products: 'navProducts',
   sales: 'navSales',
   purchases: 'navPurchases',
@@ -66,6 +68,20 @@ export default function App() {
     loadProfile()
   }, [loadProfile])
 
+  // Admin: how many products the employees reported as missing (badge on the tab).
+  const isAdminUser = profile?.role === 'admin' && profile.active
+  const [restockCount, setRestockCount] = useState(0)
+  const loadRestockCount = useCallback(async () => {
+    const { data } = await supabase.rpc('restock_list')
+    setRestockCount(Array.isArray(data) ? data.length : 0)
+  }, [])
+  useEffect(() => {
+    if (!isAdminUser) return
+    loadRestockCount()
+    const timer = window.setInterval(loadRestockCount, 60_000)
+    return () => window.clearInterval(timer)
+  }, [isAdminUser, loadRestockCount])
+
   useEffect(() => {
     const onHash = () => setPage(pageFromHash())
     window.addEventListener('hashchange', onHash)
@@ -95,11 +111,12 @@ export default function App() {
   const go = (p: Page) => {
     window.location.hash = `/${p}`
     setPage(p)
+    if (isAdmin) loadRestockCount()
   }
 
   return (
     <div className="app">
-      <header className="topbar">
+      <header className="topbar no-print">
         <div className="brand">
           <img src="./icon.svg" alt="" width={28} height={28} />
           <span>FFUP</span>
@@ -110,10 +127,11 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs no-print">
         {allowed.map((p) => (
           <button key={p} className={`tab ${p === current ? 'tab-on' : ''}`} onClick={() => go(p)}>
             {t[LABEL[p]]}
+            {p === 'restock' && restockCount > 0 && <span className="tab-badge">{restockCount}</span>}
           </button>
         ))}
       </nav>
@@ -121,6 +139,7 @@ export default function App() {
       <main className="content">
         {current === 'sell' && <Sell />}
         {current === 'dashboard' && isAdmin && <Dashboard />}
+        {current === 'restock' && isAdmin && <Restock onChange={loadRestockCount} />}
         {current === 'products' && isAdmin && <Products />}
         {current === 'sales' && isAdmin && <Sales />}
         {current === 'purchases' && isAdmin && <Purchases />}
