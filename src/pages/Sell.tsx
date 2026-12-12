@@ -16,6 +16,7 @@ export default function Sell() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
+  const [reportedIds, setReportedIds] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     const [p, s] = await Promise.all([supabase.rpc('list_available_products'), supabase.rpc('my_recent_sales')])
@@ -43,7 +44,6 @@ export default function Sell() {
   }, [products, search, category])
 
   function open(p: ShopProduct) {
-    if (!p.in_stock) return
     setPicked(p)
     setQty(1)
     setError('')
@@ -64,6 +64,18 @@ export default function Sell() {
     setToast(`${t.sold} ${qty} × ${productLabel(picked)}`)
     setTimeout(() => setToast(''), 2500)
     load()
+  }
+
+  async function report(p: ShopProduct) {
+    setBusy(true)
+    setError('')
+    const { error: err } = await supabase.rpc('report_missing', { p_product_id: p.id })
+    setBusy(false)
+    if (err) return setError(errorText(t, err))
+    setReportedIds(new Set(reportedIds).add(p.id))
+    setPicked(null)
+    setToast(`${t.reported} ${productLabel(p)}`)
+    setTimeout(() => setToast(''), 2500)
   }
 
   async function cancelSale(id: string) {
@@ -96,12 +108,13 @@ export default function Sell() {
 
       <div className="grid">
         {visible.map((p) => (
-          <button key={p.id} className={`pcard ${p.in_stock ? '' : 'pcard-off'}`} onClick={() => open(p)} disabled={!p.in_stock}>
+          <button key={p.id} className={`pcard ${p.in_stock ? '' : 'pcard-off'}`} onClick={() => open(p)}>
             <ProductImage url={p.image_url} alt={productLabel(p)} />
             <div className="pcard-body">
               <div className="pcard-name">{p.name}</div>
               {p.flavor && <div className="pcard-flavor">{p.flavor}</div>}
               <div className="pcard-price">{p.in_stock ? eur(p.selling_price) : t.outOfStock}</div>
+              {reportedIds.has(p.id) && <div className="pcard-reported">{t.reported}</div>}
             </div>
           </button>
         ))}
@@ -131,38 +144,53 @@ export default function Sell() {
       </section>
 
       {picked && (
-        <Modal title={t.sell} onClose={() => setPicked(null)}>
+        <Modal title={picked.in_stock ? t.sell : t.outOfStock} onClose={() => setPicked(null)}>
           <div className="sell-pick">
             <ProductImage url={picked.image_url} alt={productLabel(picked)} />
             <div>
               <div className="pcard-name">{picked.name}</div>
               {picked.flavor && <div className="pcard-flavor">{picked.flavor}</div>}
-              <div className="pcard-price">{eur(picked.selling_price)}</div>
+              <div className="pcard-price">{picked.in_stock ? eur(picked.selling_price) : t.outOfStock}</div>
             </div>
           </div>
 
-          <div className="stepper">
-            <button className="btn" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="-">
-              −
-            </button>
-            <div className="stepper-value">
-              <div className="muted small">{t.quantity}</div>
-              <div className="big">{qty}</div>
-            </div>
-            <button className="btn" onClick={() => setQty(Math.min(100, qty + 1))} aria-label="+">
-              +
-            </button>
-          </div>
+          {picked.in_stock ? (
+            <>
+              <div className="stepper">
+                <button className="btn" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="-">
+                  −
+                </button>
+                <div className="stepper-value">
+                  <div className="muted small">{t.quantity}</div>
+                  <div className="big">{qty}</div>
+                </div>
+                <button className="btn" onClick={() => setQty(Math.min(100, qty + 1))} aria-label="+">
+                  +
+                </button>
+              </div>
 
-          <div className="sell-total">
-            {t.total}: <strong>{eur(picked.selling_price * qty)}</strong>
-          </div>
+              <div className="sell-total">
+                {t.total}: <strong>{eur(picked.selling_price * qty)}</strong>
+              </div>
 
-          {error && <p className="error">{error}</p>}
+              {error && <p className="error">{error}</p>}
 
-          <button className="btn btn-primary btn-block btn-big" onClick={confirm} disabled={busy}>
-            {busy ? t.saving : t.confirmSale}
-          </button>
+              <button className="btn btn-primary btn-block btn-big" onClick={confirm} disabled={busy}>
+                {busy ? t.saving : t.confirmSale}
+              </button>
+              <button className="btn btn-ghost btn-block report-btn" onClick={() => report(picked)} disabled={busy || reportedIds.has(picked.id)}>
+                {reportedIds.has(picked.id) ? t.reported : `⚠️ ${t.reportLow}`}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="muted">{t.reportHint}</p>
+              {error && <p className="error">{error}</p>}
+              <button className="btn btn-primary btn-block btn-big" onClick={() => report(picked)} disabled={busy || reportedIds.has(picked.id)}>
+                {reportedIds.has(picked.id) ? t.reported : `⚠️ ${t.reportMissing}`}
+              </button>
+            </>
+          )}
         </Modal>
       )}
 

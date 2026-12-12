@@ -126,7 +126,10 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
   padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
 }
 .pcard:active { transform: scale(0.98); }
-.pcard-off { opacity: 0.45; cursor: default; }
+.pcard-off { opacity: 0.55; }
+.pcard-off .pimg { filter: grayscale(1); }
+.pcard-reported { color: var(--warn); font-size: 12px; font-weight: 600; }
+.report-btn { margin-top: 10px; color: var(--warn); }
 .pcard-name { font-weight: 700; }
 .pcard-flavor { color: var(--muted); font-size: 14px; }
 .pcard-price { color: var(--accent-2); font-weight: 700; margin-top: 4px; }
@@ -199,3 +202,29 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .modal-head h2 { margin: 0; }
+
+/* ---------- to-order list */
+.tab { position: relative; }
+.tab-badge {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: var(--warn); color: #1a1200; font-size: 12px; font-weight: 800;
+}
+.badge-warn { background: rgba(255, 181, 71, 0.15); border-color: var(--warn); color: var(--warn); }
+.restock-row { cursor: pointer; }
+.restock-row input[type='checkbox'] { width: 22px; height: 22px; min-height: 0; flex: none; }
+.restock-actions { flex-wrap: wrap; margin-bottom: 12px; }
+.print-only { display: none; }
+
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff; color: #000; }
+  .no-print, .toast, .modal-backdrop { display: none !important; }
+  .app, .content { padding: 0; max-width: none; }
+  .print-only { display: block; }
+  .print-only h1 { font-size: 18px; margin-bottom: 12px; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .print-table th, .print-table td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+  .print-table th { background: #eee; }
+  .print-table .box { width: 28px; text-align: center; font-size: 16px; }
+  .print-table td:last-child { width: 90px; }
+}
