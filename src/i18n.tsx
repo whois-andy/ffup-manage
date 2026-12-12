@@ -8,12 +8,8 @@ const sq = {
   signIn: 'Hyr',
   signOut: 'Dil',
   wrongLogin: 'Email ose fjalëkalim i gabuar.',
-  firstSetup: 'Konfigurimi i parë? Krijo llogarinë e adminit',
-  firstSetupHint: 'Vetëm llogaria e parë mund të krijohet këtu dhe bëhet Admin. Punëtorët i shton admini.',
-  createAdmin: 'Krijo adminin',
-  backToLogin: 'Kthehu te hyrja',
-  signupNotAllowed: 'Admini ekziston tashmë. Kërkoji adminit të të krijojë llogari.',
   notActive: 'Llogaria jote nuk është aktive. Fol me adminin.',
+  noAccountHint: 'Nuk ke llogari? Llogaritë i krijon vetëm pronari i sistemit.',
   loading: 'Duke u ngarkuar…',
   error: 'Diçka shkoi keq. Provo përsëri.',
   save: 'Ruaj',
@@ -110,7 +106,6 @@ const sq = {
   deletePurchaseConfirm: 'Ta fshij këtë blerje? Stoku zbritet.',
   errStockAlreadySold: 'Kjo sasi është shitur tashmë, ndaj blerja nuk fshihet.',
 
-  addEmployee: 'Shto punëtor',
   role: 'Roli',
   roleAdmin: 'Admin',
   roleEmployee: 'Punëtor',
@@ -119,12 +114,10 @@ const sq = {
   deactivate: 'Çaktivizo',
   activate: 'Aktivizo',
   you: 'ti',
-  employeeCreated: 'Punëtori u krijua. Jepi emailin dhe fjalëkalimin.',
-  emailTaken: 'Ky email ka llogari tashmë.',
   alreadyExists: 'Ekziston tashmë.',
   passwordTooShort: 'Fjalëkalimi duhet të ketë të paktën 8 shenja.',
   errLastAdmin: 'Duhet të mbetet të paktën një admin aktiv.',
-  employeeEmailHint: 'Mund të jetë çfarëdo email që punëtori e mban mend; nuk dërgohet asnjë mesazh.',
+  accountsByOwner: 'Llogari të reja krijon vetëm pronari i sistemit. Këtu mund t’i riemërtosh, t’u ndryshosh rolin ose t’i çaktivizosh.',
 
   changePassword: 'Ndrysho fjalëkalimin',
   newPassword: 'Fjalëkalimi i ri',
@@ -144,12 +137,8 @@ const en: Strings = {
   signIn: 'Sign in',
   signOut: 'Sign out',
   wrongLogin: 'Wrong email or password.',
-  firstSetup: 'First setup? Create the admin account',
-  firstSetupHint: 'Only the very first account can be created here, and it becomes the Admin. The admin adds employees.',
-  createAdmin: 'Create admin',
-  backToLogin: 'Back to sign in',
-  signupNotAllowed: 'The admin already exists. Ask the admin to create your account.',
   notActive: 'Your account is not active. Talk to the admin.',
+  noAccountHint: 'No account? Only the system owner creates accounts.',
   loading: 'Loading…',
   error: 'Something went wrong. Try again.',
   save: 'Save',
@@ -246,7 +235,6 @@ const en: Strings = {
   deletePurchaseConfirm: 'Delete this purchase? The stock is taken back out.',
   errStockAlreadySold: 'That stock has already been sold, so the purchase cannot be deleted.',
 
-  addEmployee: 'Add employee',
   role: 'Role',
   roleAdmin: 'Admin',
   roleEmployee: 'Employee',
@@ -255,12 +243,10 @@ const en: Strings = {
   deactivate: 'Deactivate',
   activate: 'Activate',
   you: 'you',
-  employeeCreated: 'Employee created. Give them the email and password.',
-  emailTaken: 'This email already has an account.',
   alreadyExists: 'That already exists.',
   passwordTooShort: 'The password needs at least 8 characters.',
   errLastAdmin: 'At least one active admin must remain.',
-  employeeEmailHint: 'Any email the employee can remember; no message is sent.',
+  accountsByOwner: 'Only the system owner creates new accounts. Here you can rename people, change their role or switch them off.',
 
   changePassword: 'Change password',
   newPassword: 'New password',
@@ -313,8 +299,6 @@ export function errorText(t: Strings, err: unknown): string {
   if (msg.includes('LAST_ADMIN')) return t.errLastAdmin
   if (msg.includes('STOCK_ALREADY_SOLD')) return t.errStockAlreadySold
   if (msg.includes('Invalid login credentials')) return t.wrongLogin
-  if (msg.includes('SIGNUP_NOT_ALLOWED') || msg.includes('Database error saving new user')) return t.signupNotAllowed
-  if (msg.toLowerCase().includes('already registered')) return t.emailTaken
   if (msg.includes('duplicate key')) return t.alreadyExists
   if (msg.toLowerCase().includes('password should be') || msg.toLowerCase().includes('weak')) return t.passwordTooShort
   if (msg.includes('violates foreign key')) return t.productHasHistory

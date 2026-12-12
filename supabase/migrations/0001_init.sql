@@ -6,8 +6,9 @@
 --   * Employee: NO direct access to products, sales or purchases. They only call
 --     list_available_products() (no purchase price, no stock numbers), register_sale(),
 --     my_recent_sales() and cancel_sale() (their own sale, within 10 minutes).
---   * Nobody can sign up on their own: the very first account becomes the admin,
---     every later account needs an invite that the admin created.
+--   * Nobody can sign up from the app. Accounts are created only by the owner in the
+--     Supabase dashboard (Authentication > Add user), with "Allow new users to sign up" OFF.
+--     The very first account becomes the admin, every later one an employee.
 
 -- ---------------------------------------------------------------- tables
 
@@ -17,12 +18,6 @@ create table if not exists public.profiles (
   email       text,
   role        text not null check (role in ('admin', 'employee')),
   active      boolean not null default true,
-  created_at  timestamptz not null default now()
-);
-
-create table if not exists public.employee_invites (
-  email       text primary key check (email = lower(email)),
-  full_name   text not null,
   created_at  timestamptz not null default now()
 );
 
@@ -89,7 +84,6 @@ $$;
 -- ---------------------------------------------------------------- row level security
 
 alter table public.profiles         enable row level security;
-alter table public.employee_invites enable row level security;
 alter table public.categories       enable row level security;
 alter table public.products         enable row level security;
 alter table public.sales            enable row level security;
@@ -100,10 +94,6 @@ create policy profiles_select on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_admin());
 drop policy if exists profiles_update on public.profiles;
 create policy profiles_update on public.profiles for update to authenticated
-  using (public.is_admin()) with check (public.is_admin());
-
-drop policy if exists invites_admin on public.employee_invites;
-create policy invites_admin on public.employee_invites for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists categories_admin on public.categories;
@@ -138,29 +128,21 @@ drop trigger if exists profiles_protect_last_admin on public.profiles;
 create trigger profiles_protect_last_admin before update on public.profiles
   for each row execute function public.protect_last_admin();
 
--- ---------------------------------------------------------------- sign-up gate
+-- ---------------------------------------------------------------- new accounts
 
+-- Runs for every account created in the Supabase dashboard. The first one is the admin.
+-- The name starts as the part of the email before "@"; the admin can change it in the app.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare
-  v_invite employee_invites%rowtype;
 begin
   perform pg_advisory_xact_lock(424242);
-
-  if not exists (select 1 from profiles) then
-    insert into profiles (id, full_name, email, role)
-    values (new.id, coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), 'Admin'), new.email, 'admin');
-    return new;
-  end if;
-
-  select * into v_invite from employee_invites where email = lower(new.email);
-  if not found then
-    raise exception 'SIGNUP_NOT_ALLOWED';
-  end if;
-
   insert into profiles (id, full_name, email, role)
-  values (new.id, v_invite.full_name, new.email, 'employee');
-  delete from employee_invites where email = v_invite.email;
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(new.email, '@', 1)),
+    new.email,
+    case when exists (select 1 from profiles) then 'employee' else 'admin' end
+  );
   return new;
 end $$;
 

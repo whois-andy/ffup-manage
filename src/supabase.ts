@@ -10,11 +10,4 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ffup-auth' },
 })
 
-// A throw-away client for creating an employee account without logging the admin out.
-export function signupClient() {
-  return createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, storageKey: 'ffup-signup' },
-  })
-}
-
 export const IMAGE_BUCKET = 'product-images'

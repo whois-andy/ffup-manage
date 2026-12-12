@@ -3,36 +3,35 @@
 Already done: the GitHub repo, the Supabase project (Frankfurt), GitHub Pages set to
 **GitHub Actions**, the `SUPABASE_DB_URL` secret, and the public URL + publishable key in `src/supabase.ts`.
 
-## 1. Supabase sign-in settings
+## 1. Supabase sign-in settings (do this before merging)
 
 In the Supabase project **ffup-manage**:
 
-1. **Authentication → Sign In / Providers → Email**
-   - **Enable Email provider**: on
-   - **Confirm email**: **off** (employees get their password from the admin; no emails are sent)
-   - Save
-2. **Authentication → Sign In / Providers** (top of the page, "User Signups")
-   - **Allow new users to sign up**: **on**. This is safe: the database refuses every sign-up
-     except the very first one (the admin) and the ones the admin invited.
-3. **Authentication → URL Configuration**
+1. **Authentication → Sign In / Providers**
+   - **Allow new users to sign up**: **OFF**. Nobody can create an account from the app or the API.
+   - **Email** provider: **on** (that is how people log in). **Confirm email**: off.
+2. **Authentication → URL Configuration**
    - **Site URL**: `https://whois-andy.github.io/ffup-manage/`
 
-## 2. Create the admin
+## 2. Create the accounts (only the owner can)
 
-Right after the first deploy, open https://whois-andy.github.io/ffup-manage/ and tap
-**“Konfigurimi i parë? Krijo llogarinë e adminit”**. The first account ever created becomes the
-**Admin**. After that, nobody can create an account from the login page.
+**Authentication → Users → Add user → Create new user**: email, password,
+and tick **Auto Confirm User**. Repeat for each person.
 
-Do this straight away, before sharing the link with anybody.
+- **The very first account becomes the Admin.** Create your cousin's account first.
+- Every account after that is an **Employee**.
+- The name in the app starts as the part of the email before `@` (e.g. `ardi@…` → "ardi").
+  The admin can change it under **Punëtorët → Ndrysho**.
+- The admin can also switch someone off (**Çaktivizo**) or change a role, but cannot create accounts.
 
-## 3. Add employees
+Forgot password: **Authentication → Users → (the user) → … → Update password** (or send a recovery link).
+Someone leaves: the admin taps **Çaktivizo**; to remove them for good, delete the user in Supabase
+(do it only if they have no sales you want to keep linked to their name; their sales stay either way).
 
-Admin → **Punëtorët** → **Shto punëtor**: name, an email and a password (8+ characters).
-Give the employee the email and password. They can change the password under **Llogaria**.
+## 3. Log in
 
-- Someone leaves → **Çaktivizo**. They are locked out immediately; their past sales stay in the history.
-- Forgot password → deactivate the old account and create a new one with another email,
-  or reset it in Supabase: **Authentication → Users → … → Send password recovery / Update user**.
+Open https://whois-andy.github.io/ffup-manage/ and log in with the email and password from step 2.
+On a phone: Share → **Add to Home Screen**.
 
 ## 4. Products
 

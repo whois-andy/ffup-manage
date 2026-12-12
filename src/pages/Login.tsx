@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { errorText, useI18n } from '../i18n'
 
+// There is no sign-up here on purpose: accounts are created only by the owner
+// in the Supabase dashboard (see docs/setup.md).
 export default function Login() {
   const { t, lang, setLang } = useI18n()
-  const [setup, setSetup] = useState(false)
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -15,23 +15,8 @@ export default function Login() {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const cleanEmail = email.trim().toLowerCase()
-    if (setup) {
-      if (password.length < 8) {
-        setError(t.passwordTooShort)
-        setBusy(false)
-        return
-      }
-      const { error: err } = await supabase.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: { data: { full_name: name.trim() } },
-      })
-      if (err) setError(errorText(t, err))
-    } else {
-      const { error: err } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
-      if (err) setError(errorText(t, err))
-    }
+    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+    if (err) setError(errorText(t, err))
     setBusy(false)
   }
 
@@ -43,14 +28,6 @@ export default function Login() {
           <h1>{t.appName}</h1>
         </div>
 
-        {setup && <p className="muted small">{t.firstSetupHint}</p>}
-
-        {setup && (
-          <label className="field">
-            <span>{t.fullName}</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
-          </label>
-        )}
         <label className="field">
           <span>{t.email}</span>
           <input
@@ -65,31 +42,16 @@ export default function Login() {
         </label>
         <label className="field">
           <span>{t.password}</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete={setup ? 'new-password' : 'current-password'}
-          />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         </label>
 
         {error && <p className="error">{error}</p>}
 
         <button className="btn btn-primary btn-block" disabled={busy}>
-          {busy ? t.loading : setup ? t.createAdmin : t.signIn}
+          {busy ? t.loading : t.signIn}
         </button>
 
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setSetup(!setup)
-            setError('')
-          }}
-        >
-          {setup ? t.backToLogin : t.firstSetup}
-        </button>
+        <p className="muted small login-hint">{t.noAccountHint}</p>
 
         <div className="lang-switch">
           <button type="button" className={lang === 'sq' ? 'on' : ''} onClick={() => setLang('sq')}>

@@ -110,6 +110,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .lang-switch { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
 .lang-switch button { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--muted); }
 .lang-switch .on { color: var(--text); border-color: var(--accent); }
+.login-hint { text-align: center; margin: 14px 0 0; }
 .login-logo { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px; }
 
 /* ---------- product images */

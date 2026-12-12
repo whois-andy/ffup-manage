@@ -15,7 +15,8 @@ Simple inventory and sales system for disposable vapes, made for phones.
 | Add / edit / archive products and vape types | ✅ | ❌ |
 | Add stock (purchases) and see money spent | ✅ | ❌ |
 | Sales history, delete any sale | ✅ | ❌ |
-| Add / deactivate employees | ✅ | ❌ |
+| Rename / deactivate employees, change roles | ✅ | ❌ |
+| **Create accounts** | only the owner, in the Supabase dashboard | ❌ |
 
 These rules are enforced **in the database** (row level security + functions in
 `supabase/migrations`), not just hidden in the app. An employee who opens the browser
