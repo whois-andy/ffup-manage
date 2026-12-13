@@ -121,7 +121,8 @@ export default function Restock({ onChange }: { onChange: () => void }) {
                   <input type="checkbox" checked={selected.has(r.product_id)} onChange={() => toggle(r.product_id)} onClick={(e) => e.stopPropagation()} />
                   <ProductImage url={r.image_url} alt={productLabel(r)} size="sm" />
                   <div className="grow">
-                    <div className="pcard-name">{productLabel(r)}</div>
+                    <span className="model-tag">{r.category ?? r.name}</span>
+                    <div className="flavor-big">{r.flavor || r.name}</div>
                     <div className="muted small">
                       {t.stock}: {r.stock}
                       {r.reports > 0 ? ` · ${t.reportedBy}: ${r.reporters}` : ` · ${t.notReported}`}

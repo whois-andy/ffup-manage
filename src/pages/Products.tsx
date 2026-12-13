@@ -12,7 +12,7 @@ export default function Products() {
   const [showArchived, setShowArchived] = useState(false)
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Product | 'new' | null>(null)
-  const [restocking, setRestocking] = useState<Product | null>(null)
+  const [restocking, setRestocking] = useState<{ product: Product; qty: string } | null>(null)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -63,10 +63,10 @@ export default function Products() {
             <div key={p.id} className={`prow ${p.active ? '' : 'prow-off'}`}>
               <ProductImage url={p.image_url} alt={productLabel(p)} size="sm" />
               <div className="prow-main">
-                <div className="pcard-name">
-                  {productLabel(p)} {!p.active && <span className="badge">{t.archived}</span>}
+                <span className="model-tag">{categoryName.get(p.category_id ?? '') ?? p.name}</span>
+                <div className="flavor-big">
+                  {p.flavor || p.name} {!p.active && <span className="badge">{t.archived}</span>}
                 </div>
-                <div className="muted small">{categoryName.get(p.category_id ?? '') ?? ''}</div>
                 <div className="prow-nums">
                   <span>
                     {t.purchasePrice}: <b>{eur(p.purchase_price)}</b>
@@ -86,7 +86,10 @@ export default function Products() {
                 </div>
               </div>
               <div className="prow-actions">
-                <button className="btn btn-small" onClick={() => setRestocking(p)} disabled={!p.active}>
+                <button className="btn btn-small btn-pack" onClick={() => setRestocking({ product: p, qty: String(PACK_SIZE) })} disabled={!p.active}>
+                  📦 {t.buyPack}
+                </button>
+                <button className="btn btn-small" onClick={() => setRestocking({ product: p, qty: '' })} disabled={!p.active}>
                   + {t.stock}
                 </button>
                 <button className="btn btn-small btn-ghost" onClick={() => setEditing(p)}>
@@ -114,7 +117,8 @@ export default function Products() {
       )}
       {restocking && (
         <RestockForm
-          product={restocking}
+          product={restocking.product}
+          initialQty={restocking.qty}
           onClose={() => setRestocking(null)}
           onSaved={() => {
             setRestocking(null)
@@ -125,6 +129,9 @@ export default function Products() {
     </div>
   )
 }
+
+/** JNR sells by the box: one pack = 10 vapes of the same flavor. */
+const PACK_SIZE = 10
 
 /** Shrinks a photo to at most 600 px and turns it into WebP before uploading. */
 async function shrinkImage(file: File): Promise<Blob> {
@@ -339,9 +346,19 @@ function ProductForm({
   )
 }
 
-function RestockForm({ product, onClose, onSaved }: { product: Product; onClose: () => void; onSaved: () => void }) {
+function RestockForm({
+  product,
+  initialQty,
+  onClose,
+  onSaved,
+}: {
+  product: Product
+  initialQty: string
+  onClose: () => void
+  onSaved: () => void
+}) {
   const { t } = useI18n()
-  const [qty, setQty] = useState('')
+  const [qty, setQty] = useState(initialQty)
   const [cost, setCost] = useState(String(product.purchase_price))
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -370,12 +387,31 @@ function RestockForm({ product, onClose, onSaved }: { product: Product; onClose:
     <Modal title={t.restockTitle} onClose={onClose}>
       <form onSubmit={submit}>
         <p>
-          <b>{productLabel(product)}</b> · {t.stock}: {product.stock}
+          <span className="model-tag">{product.name}</span>
+          <span className="flavor-big">{product.flavor || product.name}</span>
+          <span className="muted small">
+            {t.stock}: {product.stock}
+          </span>
         </p>
+        <div className="field">
+          <span className="muted small">{t.packsOf10}</span>
+          <div className="pack-row">
+            {[1, 2, 3, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`btn btn-small btn-pack ${q === n * PACK_SIZE ? 'btn-pack-on' : ''}`}
+                onClick={() => setQty(String(n * PACK_SIZE))}
+              >
+                📦 ×{n} <small>({n * PACK_SIZE})</small>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="row2">
           <label className="field">
             <span>{t.quantity}</span>
-            <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" autoFocus required />
+            <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" autoFocus={!initialQty} required />
           </label>
           <label className="field">
             <span>{t.unitCost} (€)</span>

@@ -111,8 +111,8 @@ export default function Sell() {
           <button key={p.id} className={`pcard ${p.in_stock ? '' : 'pcard-off'}`} onClick={() => open(p)}>
             <ProductImage url={p.image_url} alt={productLabel(p)} />
             <div className="pcard-body">
-              <div className="pcard-name">{p.name}</div>
-              {p.flavor && <div className="pcard-flavor">{p.flavor}</div>}
+              <span className="model-tag">{p.category ?? p.name}</span>
+              <div className="flavor-big">{p.flavor || p.name}</div>
               <div className="pcard-price">{p.in_stock ? eur(p.selling_price) : t.outOfStock}</div>
               {reportedIds.has(p.id) && <div className="pcard-reported">{t.reported}</div>}
             </div>
@@ -148,8 +148,8 @@ export default function Sell() {
           <div className="sell-pick">
             <ProductImage url={picked.image_url} alt={productLabel(picked)} />
             <div>
-              <div className="pcard-name">{picked.name}</div>
-              {picked.flavor && <div className="pcard-flavor">{picked.flavor}</div>}
+              <span className="model-tag">{picked.category ?? picked.name}</span>
+              <div className="flavor-big flavor-xl">{picked.flavor || picked.name}</div>
               <div className="pcard-price">{picked.in_stock ? eur(picked.selling_price) : t.outOfStock}</div>
             </div>
           </div>

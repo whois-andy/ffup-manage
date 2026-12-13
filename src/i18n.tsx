@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 const sq = {
+  buyPack: '1 pako',
+  packsOf10: 'Pako me nga 10 copë',
   navRestock: 'Për porosi',
   reportMissing: 'Raporto që mungon',
   reportLow: 'Raporto: po mbaron',
@@ -152,6 +154,8 @@ export const LANGUAGES: [Lang, string][] = [
 ]
 
 const en: Strings = {
+  buyPack: '1 pack',
+  packsOf10: 'Packs of 10',
   navRestock: 'To order',
   reportMissing: 'Report missing',
   reportLow: 'Report: running low',
@@ -294,6 +298,8 @@ const en: Strings = {
 }
 
 const fr: Strings = {
+  buyPack: '1 paquet',
+  packsOf10: 'Paquets de 10',
   navRestock: 'À commander',
   reportMissing: 'Signaler manquant',
   reportLow: 'Signaler : bientôt fini',
