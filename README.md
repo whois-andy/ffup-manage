@@ -12,6 +12,7 @@ Simple inventory and sales system for disposable vapes, made for phones.
 | Register a sale (stock goes down by itself) | ✅ | ✅ |
 | Cancel own sale (within 10 minutes) | ✅ | ✅ |
 | Report a missing / low flavor | ✅ | ✅ |
+| Sell without internet (sent automatically later) | ✅ | ✅ |
 | "To order" list (badge), print it, mark as ordered | ✅ | ❌ |
 | Purchase prices, profit, revenue, stock value | ✅ | ❌ |
 | Add / edit / archive products and vape types | ✅ | ❌ |
@@ -31,6 +32,14 @@ tools still cannot read purchase prices, sales or other employees.
 - **Database changes:** SQL files in `supabase/migrations`. After every push to `main`, GitHub
   applies the new files to Supabase (needs the `SUPABASE_DB_URL` repository secret), then publishes the app.
   A file is applied once and must never be edited after it is merged: a change is a new file (`0002_...sql`).
+
+## Without internet
+
+- The app is stored on the phone (service worker), so it opens without internet once it has been opened online.
+- A sale made offline waits on the phone (`src/offline.ts`) and is sent as soon as the connection is back,
+  with the time it really happened. Each sale has its own id, so it can never be counted twice.
+- A late sale is always recorded (the vape already left the shop); if the stock was too low, the stock goes to 0.
+- Admin pages (money, products, employees) need internet.
 
 ## Money logic
 

@@ -282,3 +282,10 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .pack-stepper > div { display: flex; flex-direction: column; align-items: center; min-width: 30px; line-height: 1.1; }
 .pack-stepper b { font-size: 20px; color: var(--warn); }
 .pack-stepper .icon-btn { width: 34px; height: 40px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 20px; }
+
+/* ---------- offline */
+.net-banner { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.net-off { background: rgba(255, 181, 71, 0.14); border: 1px solid var(--warn); color: var(--warn); }
+.net-sync { background: rgba(124, 92, 255, 0.14); border: 1px solid var(--accent); color: var(--accent-2); }
+.pending-list { margin-bottom: 8px; }
+.pending-row { border-style: dashed; border-color: var(--warn); }
