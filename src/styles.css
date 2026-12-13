@@ -247,3 +247,38 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .btn-pack-on { background: var(--warn); border-color: var(--warn); color: #1a1200; }
 .pack-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .pack-row small { opacity: 0.8; font-weight: 600; }
+
+/* ---------- charts (one series, accent colour validated against the dark surface) */
+.charts { display: grid; gap: 12px; margin-top: 12px; }
+@media (min-width: 720px) { .charts { grid-template-columns: 1fr 1fr; } .charts .chart-hint { grid-column: 1 / -1; } }
+.chart-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-baseline { stroke: #3a4150; stroke-width: 1; }
+.chart-axis { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.chart-bar { fill: #8b6dff; cursor: pointer; }
+.chart-bar-on { fill: var(--accent-2); }
+.chart-tip { min-height: 20px; font-size: 13px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.chart-hint { margin: 0; }
+.two-col.one { grid-template-columns: 1fr; }
+.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rank-row { display: flex; gap: 10px; align-items: center; }
+.rank-n { width: 20px; text-align: right; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-main { flex: 1; min-width: 0; }
+.rank-label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 4px; }
+.rank-label > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-value { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-track { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.rank-bar { height: 100%; border-radius: 0 4px 4px 0; background: #8b6dff; }
+.model-tag-sm { font-size: 10px; padding: 1px 5px; margin: 0 2px 0 0; vertical-align: 1px; }
+
+/* ---------- smart order list */
+.cover-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cover-row .chips { padding-bottom: 6px; }
+.restock-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+.btn-whatsapp { background: #25d366; border-color: #25d366; color: #062e14; text-decoration: none; }
+.restock-on { border-color: var(--accent-2); }
+.warn-text { color: var(--warn); margin-top: 2px; }
+.pack-stepper { display: flex; align-items: center; gap: 2px; flex: none; }
+.pack-stepper > div { display: flex; flex-direction: column; align-items: center; min-width: 30px; line-height: 1.1; }
+.pack-stepper b { font-size: 20px; color: var(--warn); }
+.pack-stepper .icon-btn { width: 34px; height: 40px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 20px; }
