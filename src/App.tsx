@@ -12,6 +12,7 @@ import Purchases from './pages/Purchases'
 import Employees from './pages/Employees'
 import Account from './pages/Account'
 import Restock from './pages/Restock'
+import { cache, isNetworkError, useOffline } from './offline'
 
 type Page = 'sell' | 'dashboard' | 'restock' | 'products' | 'sales' | 'purchases' | 'employees' | 'account'
 
@@ -40,6 +41,8 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [ready, setReady] = useState(false)
   const [page, setPage] = useState<Page | null>(pageFromHash)
+  const { online, queue } = useOffline()
+  const waiting = queue.filter((q) => !q.error).length
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -59,14 +62,28 @@ export default function App() {
   const userId = session?.user.id
   const loadProfile = useCallback(async () => {
     if (!userId) return
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
-    setProfile((data as Profile | null) ?? null)
+    const saved = cache.get<Profile>(`profile-${userId}`)
+    if (!navigator.onLine && saved) {
+      // the phone knows it is offline: open straight away with the profile saved last time
+      setProfile(saved)
+      setReady(true)
+      return
+    }
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+    if (error && isNetworkError(error)) {
+      // no internet: keep working with the profile saved last time
+      setProfile(saved)
+    } else {
+      setProfile((data as Profile | null) ?? null)
+      cache.set(`profile-${userId}`, data)
+    }
     setReady(true)
   }, [userId])
 
+  // also re-checked when the internet comes back (an account may have been switched off meanwhile)
   useEffect(() => {
     loadProfile()
-  }, [loadProfile])
+  }, [loadProfile, online])
 
   // Admin: how many products the employees reported as missing (badge on the tab).
   const isAdminUser = profile?.role === 'admin' && profile.active
@@ -126,6 +143,18 @@ export default function App() {
           <span className={`badge ${isAdmin ? 'badge-accent' : ''}`}>{isAdmin ? t.roleAdmin : t.roleEmployee}</span>
         </div>
       </header>
+
+      {(!online || waiting > 0) && (
+        <div className={`net-banner no-print ${online ? 'net-sync' : 'net-off'}`} role="status">
+          {online ? t.syncing : t.offlineBanner}
+          {waiting > 0 && (
+            <b>
+              {' '}
+              · {waiting} {t.pendingCount}
+            </b>
+          )}
+        </div>
+      )}
 
       <nav className="tabs no-print">
         {allowed.map((p) => (

@@ -4,6 +4,7 @@ import { errorText, useI18n } from '../i18n'
 import { eur, productLabel, time } from '../format'
 import type { MySale, ShopProduct } from '../types'
 import Modal, { ProductImage } from '../components/Modal'
+import { cache, isNetworkError, queueSale, useOffline } from '../offline'
 
 export default function Sell() {
   const { t } = useI18n()
@@ -17,13 +18,26 @@ export default function Sell() {
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [reportedIds, setReportedIds] = useState<Set<string>>(new Set())
+  const { online, queue } = useOffline()
 
   const load = useCallback(async () => {
     const [p, s] = await Promise.all([supabase.rpc('list_available_products'), supabase.rpc('my_recent_sales')])
-    if (p.error) setError(errorText(t, p.error))
-    else setProducts(p.data as ShopProduct[])
+    if (p.error) {
+      // no internet: use the list saved the last time
+      const saved = cache.get<ShopProduct[]>('products')
+      if (saved && isNetworkError(p.error)) setProducts(saved)
+      else setError(errorText(t, p.error))
+    } else {
+      setProducts(p.data as ShopProduct[])
+      cache.set('products', p.data)
+    }
     if (!s.error) setMine(s.data as MySale[])
   }, [t])
+
+  // back online: refresh the list (stock, prices) and my sales
+  useEffect(() => {
+    if (online) load()
+  }, [online, queue.length, load])
 
   useEffect(() => {
     load()
@@ -53,8 +67,18 @@ export default function Sell() {
     if (!picked) return
     setBusy(true)
     setError('')
-    const { error: err } = await supabase.rpc('register_sale', { p_product_id: picked.id, p_quantity: qty })
+    const clientId = crypto.randomUUID()
+    const soldAt = new Date().toISOString()
+    const { error: err } = await supabase.rpc('register_sale', { p_product_id: picked.id, p_quantity: qty, p_client_id: clientId })
     setBusy(false)
+    if (err && isNetworkError(err)) {
+      // no internet: keep the sale on this phone, it is sent as soon as the connection is back
+      queueSale({ client_id: clientId, product_id: picked.id, label: productLabel(picked), unit_price: picked.selling_price, quantity: qty, sold_at: soldAt })
+      setPicked(null)
+      setToast(t.offlineSaved)
+      setTimeout(() => setToast(''), 3500)
+      return
+    }
     if (err) {
       setError(errorText(t, err))
       load()
@@ -122,7 +146,20 @@ export default function Sell() {
 
       <section className="section">
         <h3>{t.mySales}</h3>
-        {mine.length === 0 ? (
+        {queue.length > 0 && (
+          <ul className="list pending-list">
+            {queue.map((s) => (
+              <li key={s.client_id} className="list-row pending-row">
+                <span className="muted small">{time(s.sold_at)}</span>
+                <span className="grow">
+                  {s.quantity} × {s.label}
+                </span>
+                <span className={`small ${s.error ? 'bad' : 'warn-text'}`}>{s.error ? `✕ ${t.syncFailed}` : t.pendingTag}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {mine.length === 0 && queue.length === 0 ? (
           <p className="muted small">{t.noSalesYet}</p>
         ) : (
           <ul className="list">

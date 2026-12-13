@@ -1,6 +1,13 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 const sq = {
+  offlineBanner: '📴 Pa internet: shitjet ruhen në këtë telefon',
+  syncing: '⏳ Duke dërguar shitjet në pritje…',
+  pendingCount: 'në pritje',
+  offlineSaved: 'U ruajt pa internet ✓ Dërgohet kur kthehet interneti.',
+  pendingTag: '⏳ në pritje',
+  syncFailed: 'u refuzua',
+  offlineNoAction: 'Pa internet. Provo sërish kur të kthehet lidhja.',
   coverFor: 'Parashiko për',
   weeks1: '1 javë',
   weeks2: '2 javë',
@@ -175,6 +182,13 @@ export const LANGUAGES: [Lang, string][] = [
 ]
 
 const en: Strings = {
+  offlineBanner: '📴 Offline: sales are kept on this phone',
+  syncing: '⏳ Sending waiting sales…',
+  pendingCount: 'waiting',
+  offlineSaved: 'Saved offline ✓ Sent as soon as the internet is back.',
+  pendingTag: '⏳ waiting',
+  syncFailed: 'refused',
+  offlineNoAction: 'No internet. Try again when the connection is back.',
   coverFor: 'Plan for',
   weeks1: '1 week',
   weeks2: '2 weeks',
@@ -340,6 +354,13 @@ const en: Strings = {
 }
 
 const fr: Strings = {
+  offlineBanner: '📴 Hors ligne : les ventes sont gardées sur ce téléphone',
+  syncing: '⏳ Envoi des ventes en attente…',
+  pendingCount: 'en attente',
+  offlineSaved: "Enregistré hors ligne ✓ Envoyé dès le retour d'internet.",
+  pendingTag: '⏳ en attente',
+  syncFailed: 'refusée',
+  offlineNoAction: "Pas d'internet. Réessaie quand la connexion revient.",
   coverFor: 'Prévoir pour',
   weeks1: '1 semaine',
   weeks2: '2 semaines',
@@ -544,6 +565,7 @@ export function useI18n() {
 /** Turns a database/auth error into a sentence for the user. */
 export function errorText(t: Strings, err: unknown): string {
   const msg = err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String((err as { message: unknown }).message) : String(err)
+  if (/failed to fetch|load failed|networkerror|network request failed/i.test(msg)) return t.offlineNoAction
   if (msg.includes('OUT_OF_STOCK')) return t.errOutOfStock
   if (msg.includes('BAD_QUANTITY')) return t.badQuantity
   if (msg.includes('BAD_PRICE')) return t.badPrice
