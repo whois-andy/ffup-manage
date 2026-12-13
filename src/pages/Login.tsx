@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { errorText, LANGUAGES, useI18n } from '../i18n'
+import InstallCard from '../components/InstallCard'
 
 // There is no sign-up here on purpose: accounts are created only by the owner
 // in the Supabase dashboard (see docs/setup.md).
@@ -21,10 +22,10 @@ export default function Login() {
   }
 
   return (
-    <div className="center">
+    <div className="center login-wrap">
       <form className="card narrow" onSubmit={submit}>
         <div className="login-logo">
-          <img src="./icon.svg" alt="" width={56} height={56} />
+          <img src="./icon-192.png" alt="" width={72} height={72} className="brand-icon-lg" />
           <h1>{t.appName}</h1>
         </div>
 
@@ -61,6 +62,9 @@ export default function Login() {
           ))}
         </div>
       </form>
+      <div className="narrow login-install">
+        <InstallCard variant="banner" />
+      </div>
     </div>
   )
 }

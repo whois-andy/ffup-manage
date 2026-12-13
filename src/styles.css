@@ -289,3 +289,20 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .net-sync { background: rgba(124, 92, 255, 0.14); border: 1px solid var(--accent); color: var(--accent-2); }
 .pending-list { margin-bottom: 8px; }
 .pending-row { border-style: dashed; border-color: var(--warn); }
+
+/* ---------- install on the home screen */
+.install-card { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); padding: 14px; }
+.install-banner { margin: 0 16px 12px; background: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(124, 92, 255, 0.06)); }
+.install-icon { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+.install-title { font-weight: 800; margin-bottom: 2px; }
+.install-actions { display: flex; gap: 8px; margin-top: 10px; }
+.install-steps { margin: 10px 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.install-steps li::marker { color: var(--accent-2); font-weight: 800; }
+.share-icon { width: 18px; height: 18px; vertical-align: -3px; color: #4f9bff; }
+.install-manual { margin: 8px 0 0; }
+.login-wrap { display: flex; flex-direction: column; gap: 14px; }
+.login-install .install-banner { margin: 0; }
+/* running from the home screen: no rubber-band bounce revealing white */
+html, body { overscroll-behavior-y: none; }
+.brand-icon { border-radius: 8px; }
+.brand-icon-lg { border-radius: 18px; box-shadow: 0 8px 30px rgba(124, 92, 255, 0.35); }

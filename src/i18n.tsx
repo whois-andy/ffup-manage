@@ -1,6 +1,15 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 const sq = {
+  installTitle: 'Instalo FFUP në telefon',
+  installText: 'Hapet si aplikacion i vërtetë: ikonë në ekran, ekran i plotë, edhe pa internet.',
+  installButton: 'Instalo',
+  installLater: 'Më vonë',
+  iosStep1: 'Prek butonin Shpërndaj',
+  iosStep2: 'Zgjidh "Shto në ekranin bazë" (Add to Home Screen)',
+  iosStep3: 'Prek "Shto" (Add) lart djathtas',
+  androidManual: 'Hap menynë ⋮ të shfletuesit dhe zgjidh "Instalo aplikacionin" ose "Shto në ekranin kryesor".',
+  installedOk: 'Aplikacioni është instaluar ✓',
   offlineBanner: '📴 Pa internet: shitjet ruhen në këtë telefon',
   syncing: '⏳ Duke dërguar shitjet në pritje…',
   pendingCount: 'në pritje',
@@ -169,7 +178,6 @@ const sq = {
   newPassword: 'Fjalëkalimi i ri',
   passwordChanged: 'Fjalëkalimi u ndryshua.',
   language: 'Gjuha',
-  installHint: 'Këshillë: në telefon, “Shto në ekranin kryesor” që ta hapësh si aplikacion.',
 }
 
 export type Strings = typeof sq
@@ -182,6 +190,15 @@ export const LANGUAGES: [Lang, string][] = [
 ]
 
 const en: Strings = {
+  installTitle: 'Install FFUP on this phone',
+  installText: 'It opens like a real app: icon on the home screen, full screen, even without internet.',
+  installButton: 'Install',
+  installLater: 'Later',
+  iosStep1: 'Tap the Share button',
+  iosStep2: 'Choose "Add to Home Screen"',
+  iosStep3: 'Tap "Add" at the top right',
+  androidManual: 'Open the browser menu ⋮ and choose "Install app" or "Add to Home screen".',
+  installedOk: 'The app is installed ✓',
   offlineBanner: '📴 Offline: sales are kept on this phone',
   syncing: '⏳ Sending waiting sales…',
   pendingCount: 'waiting',
@@ -350,10 +367,18 @@ const en: Strings = {
   newPassword: 'New password',
   passwordChanged: 'Password changed.',
   language: 'Language',
-  installHint: 'Tip: on a phone, use “Add to Home Screen” to open it like an app.',
 }
 
 const fr: Strings = {
+  installTitle: 'Installer FFUP sur ce téléphone',
+  installText: "Il s'ouvre comme une vraie appli : icône sur l'écran d'accueil, plein écran, même sans internet.",
+  installButton: 'Installer',
+  installLater: 'Plus tard',
+  iosStep1: 'Touche le bouton Partager',
+  iosStep2: "Choisis « Sur l'écran d'accueil »",
+  iosStep3: 'Touche « Ajouter » en haut à droite',
+  androidManual: "Ouvre le menu ⋮ du navigateur et choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+  installedOk: "L'appli est installée ✓",
   offlineBanner: '📴 Hors ligne : les ventes sont gardées sur ce téléphone',
   syncing: '⏳ Envoi des ventes en attente…',
   pendingCount: 'en attente',
@@ -522,7 +547,6 @@ const fr: Strings = {
   newPassword: 'Nouveau mot de passe',
   passwordChanged: 'Mot de passe changé.',
   language: 'Langue',
-  installHint: "Astuce : sur un téléphone, « Ajouter à l'écran d'accueil » pour l'ouvrir comme une application.",
 }
 
 const dictionaries: Record<Lang, Strings> = { fr, sq, en }

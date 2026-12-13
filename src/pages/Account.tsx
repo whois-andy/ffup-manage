@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { errorText, LANGUAGES, useI18n } from '../i18n'
+import InstallCard from '../components/InstallCard'
 
 export default function Account() {
   const { t, lang, setLang } = useI18n()
@@ -48,7 +49,9 @@ export default function Account() {
         </button>
       </form>
 
-      <p className="muted small section">{t.installHint}</p>
+      <section className="section">
+        <InstallCard variant="section" />
+      </section>
 
       <button className="btn btn-danger btn-block section" onClick={() => supabase.auth.signOut()}>
         {t.signOut}
