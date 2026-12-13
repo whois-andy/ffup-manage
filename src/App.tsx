@@ -13,6 +13,7 @@ import Employees from './pages/Employees'
 import Account from './pages/Account'
 import Restock from './pages/Restock'
 import { cache, isNetworkError, useOffline } from './offline'
+import InstallCard from './components/InstallCard'
 
 type Page = 'sell' | 'dashboard' | 'restock' | 'products' | 'sales' | 'purchases' | 'employees' | 'account'
 
@@ -135,7 +136,7 @@ export default function App() {
     <div className="app">
       <header className="topbar no-print">
         <div className="brand">
-          <img src="./icon.svg" alt="" width={28} height={28} />
+          <img src="./icon-192.png" alt="" width={30} height={30} className="brand-icon" />
           <span>FFUP</span>
         </div>
         <div className="who">
@@ -143,6 +144,8 @@ export default function App() {
           <span className={`badge ${isAdmin ? 'badge-accent' : ''}`}>{isAdmin ? t.roleAdmin : t.roleEmployee}</span>
         </div>
       </header>
+
+      <InstallCard variant="banner" />
 
       {(!online || waiting > 0) && (
         <div className={`net-banner no-print ${online ? 'net-sync' : 'net-off'}`} role="status">
