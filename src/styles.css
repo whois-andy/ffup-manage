@@ -228,3 +228,22 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
   .print-table .box { width: 28px; text-align: center; font-size: 16px; }
   .print-table td:last-child { width: 90px; }
 }
+
+/* ---------- flavors first: the flavor is what people look for */
+.model-tag {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+  color: var(--accent-2); background: rgba(124, 92, 255, 0.16); border: 1px solid rgba(184, 168, 255, 0.35);
+  border-radius: 6px; padding: 2px 7px; margin-bottom: 5px;
+}
+.flavor-big { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; color: #fff; letter-spacing: 0.1px; }
+.flavor-xl { font-size: 22px; }
+.pcard .flavor-big { min-height: 2.4em; }
+.pcard-off .flavor-big { color: var(--muted); }
+.prow-main .flavor-big { margin-bottom: 2px; }
+.restock-row .flavor-big { font-size: 16px; }
+
+/* ---------- packs of 10 */
+.btn-pack { border-color: rgba(255, 181, 71, 0.55); color: var(--warn); }
+.btn-pack-on { background: var(--warn); border-color: var(--warn); color: #1a1200; }
+.pack-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pack-row small { opacity: 0.8; font-weight: 600; }
